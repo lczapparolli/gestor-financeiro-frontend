@@ -18,6 +18,7 @@ export interface MovimentoRaw {
   categoria: {
     id: number;
     descricao: string;
+    cumulativo: boolean;
   };
   conta: {
     id: number;
@@ -36,7 +37,8 @@ export const converterRaw = (raw: MovimentoRaw): Movimento => {
     id: raw.id,
     categoria: {
       id: raw.categoria.id,
-      descricao: raw.categoria.descricao
+      descricao: raw.categoria.descricao,
+      cumulativo: raw.categoria.cumulativo
     },
     conta: {
       id: raw.conta.id,
@@ -54,7 +56,7 @@ export const criarVazio = (periodo: Date): Movimento => {
   return {
     descricao: '',
     conta: { descricao: '' },
-    categoria: { descricao: '' },
+    categoria: { descricao: '', cumulativo: false },
     contaPagar: criarContaPagarVazio(periodo),
     valor: 0,
     data: new Date(),

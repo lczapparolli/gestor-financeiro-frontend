@@ -17,6 +17,7 @@ export interface ContaPagarRaw {
   categoria: {
     id: number;
     descricao: string;
+    cumulativo: boolean;
   };
   periodo: Date;
 }
@@ -26,7 +27,8 @@ export const converterRaw = (raw: ContaPagarRaw): ContaPagar => {
     id: raw.id,
     categoria: {
       id: raw.categoria.id,
-      descricao: raw.categoria.descricao
+      descricao: raw.categoria.descricao,
+      cumulativo: raw.categoria.cumulativo
     },
     descricao: raw.descricao,
     vencimento: raw.vencimento ? new Date(`${raw.vencimento}T00:00:00`) : undefined,
@@ -38,7 +40,7 @@ export const converterRaw = (raw: ContaPagarRaw): ContaPagar => {
 export const criarVazio = (periodo: Date): ContaPagar => {
   return {
     descricao: '',
-    categoria: { descricao: '' },
+    categoria: { descricao: '', cumulativo: false },
     valor: 0,
     vencimento: undefined,
     periodo: periodo

@@ -111,7 +111,7 @@ onMounted(() => {
           <td>
             <div v-if="idCategoriaEdicao === previsao.categoria.id" class="d-flex align-center justify-end">
               <v-text-field v-model.number="valorEdicao" type="number" density="compact" hide-details variant="outlined"
-                autofocus @keyup.enter="salvarPrevisao" @keyup.esc="cancelarEdicao"></v-text-field>
+                autofocus></v-text-field>
               <v-btn icon="mdi-check" size="x-small" color="sucess" variant="tonal" class="ml-2"
                 @click="salvarPrevisao"></v-btn>
               <v-btn icon="mdi-close" size="x-small" color="error" variant="tonal" class="ml-2"

@@ -1,4 +1,4 @@
-import type { Previsao } from "@/types/previsao";
+import type { Previsao, PrevisaoComSaldo } from "@/types/previsao";
 
 const API_URL = "/api/previsao"
 
@@ -52,5 +52,19 @@ export const previsaoService = {
     });
 
     return await resposta.json();
-  }
+  },
+
+  async listarComSaldo(periodo: Date): Promise<PrevisaoComSaldo[]> {
+    const parametros = new URLSearchParams({
+      ano: `${periodo.getFullYear()}`,
+      mes: `${periodo.getMonth() + 1}`
+    });
+
+    const resposta = await fetch(`${API_URL}/saldo?${parametros.toString()}`, {
+      method: "GET"
+    });
+
+    return await resposta.json();
+  },
+
 };

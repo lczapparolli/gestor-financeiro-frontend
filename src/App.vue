@@ -21,6 +21,7 @@ watch(group, () => {
       </v-app-bar>
       <v-navigation-drawer v-model="drawer" :location="$vuetify.display.mobile ? 'bottom' : undefined" temporary>
         <v-list nav>
+          <v-list-item title="Home" to="/" link></v-list-item>
           <v-list-item title="Contas" to="/contas" link></v-list-item>
           <v-list-item title="Cartões" to="/cartoes" link></v-list-item>
           <v-list-item title="Categorias" to="/categorias" link></v-list-item>

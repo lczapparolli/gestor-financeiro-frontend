@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useDashboardStore } from '@/stores/dashboardStore';
 import ListaContas from '@/components/ListaContas.vue';
 import ListaPrevisoes from '@/components/ListaPrevisoes.vue';
+import ListaContasPagar from '@/components/ListaContasPagar.vue';
 
 const dashboardStore = useDashboardStore();
 
@@ -60,14 +61,20 @@ onMounted(async () => {
       </v-card-text>
     </v-card>
 
-    <!-- Exibição das Tabelas Lado a Lado (ou empilhadas em telas pequenas) -->
-    <v-row>
-      <v-col cols="12" lg="6">
+    <!-- Exibição das Tabelas -->
+    <v-row class="mb-6">
+      <v-col cols="12" lg="5">
         <ListaContas :periodoFiltro="periodoFiltro" :loading="loading" />
       </v-col>
 
-      <v-col cols="12" lg="6">
+      <v-col cols="12" lg="7">
         <ListaPrevisoes :periodoFiltro="periodoFiltro" :loading="loading" />
+      </v-col>
+    </v-row>
+
+    <v-row>
+      <v-col cols="12">
+        <ListaContasPagar :periodoFiltro="periodoFiltro" :loading="loading" />
       </v-col>
     </v-row>
   </v-container>

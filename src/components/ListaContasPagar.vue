@@ -9,10 +9,12 @@ const props = defineProps<{
 }>();
 
 const dashboardStore = useDashboardStore();
+const distantFuture = new Date(8640000000000000);
 
 // Computado para obter as contas a pagar filtradas de forma segura
 const contasPagarPeriodo = computed<ContaPagarComSaldo[]>(() => {
-  return dashboardStore.contasPagar[props.periodoFiltro] || [];
+  return Array.from(dashboardStore.contasPagar[props.periodoFiltro] || [])
+    .sort((cp1, cp2) => (cp1.vencimento ?? distantFuture).getTime() - (cp2.vencimento ?? distantFuture).getTime());
 });
 
 // Computados para cálculo dos totais

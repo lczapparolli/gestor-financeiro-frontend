@@ -51,6 +51,7 @@ const alterarMes = (delta: number) => {
   periodo.value = novaData;
   movimentoStore.carregarMovimentos(periodo.value);
   contaPagarStore.carregarContasPagar(periodo.value);
+  movimentoNovo.value.periodo = periodo.value;
 }
 
 const iniciarEdicao = (movimento: Movimento) => {

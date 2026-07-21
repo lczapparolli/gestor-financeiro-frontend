@@ -1,83 +1,54 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { usePrevisaoStore } from '@/stores/previsaoStore';
-import type { Previsao } from '@/types/previsao';
+import { useContaPagarStore } from '@/stores/contaPagarStore';
+import type { ContaPagar } from '@/types/contaPagar';
+import ItemPrevisao from '@/components/previsao/ItemPrevisao.vue';
 
-const store = usePrevisaoStore();
+const previsaoStore = usePrevisaoStore();
+const contaPagarStore = useContaPagarStore();
 
-const dataReferencia = ref(new Date());
-const nomeMesAtual = computed(() => dataReferencia.value.toLocaleString('pt-BR', { month: 'long' }));
-const anoAtual = computed(() => dataReferencia.value.getFullYear());
 
-const idCategoriaEdicao = ref<number | null>(null);
-const valorEdicao = ref(0);
-
-const totalGeral = computed(() => store.previsoes.reduce((acc, current) => acc + (current.valor || 0), 0));
-
-const formatter = new Intl.NumberFormat('pt-BR', {
-  style: 'currency', currency: 'BRL',
-  minimumFractionDigits: 2
-});
-
-const totalCor = computed(() => {
-  if (totalGeral.value > 0) return 'sucess';
-  if (totalGeral.value < 0) return 'error';
-  return 'grey';
-});
+/* Controle de período */
+const periodo = ref(new Date());
+const nomeMesAtual = computed(() => periodo.value.toLocaleString('pt-BR', { month: 'long' }));
+const anoAtual = computed(() => periodo.value.getFullYear());
 
 const alterarMes = (delta: number) => {
-  const novaData = new Date(dataReferencia.value);
-  novaData.setMonth(novaData.getMonth() + delta);
-  dataReferencia.value = novaData;
-  buscarPrevisoesDoMes();
+  const novoPeriodo = new Date(periodo.value);
+  novoPeriodo.setMonth(novoPeriodo.getMonth() + delta);
+  periodo.value = novoPeriodo;
+  carregarDados();
 }
 
-const buscarPrevisoesDoMes = async () => {
-  try {
-    cancelarEdicao();
-    await store.carregarPrevisoes(dataReferencia.value);
-  } catch (exception) {
-    console.error(`Erro ao buscar previsões: ${exception}`);
-  }
-}
+/* Controle edição contas a pagar */
 
-const salvarPrevisao = async () => {
-  try {
-    console.log(`Salvando previsao: ${idCategoriaEdicao.value} - ${valorEdicao.value}`);
-    if (idCategoriaEdicao.value) {
-      await store.salvarPrevisao(idCategoriaEdicao.value, valorEdicao.value);
-      cancelarEdicao();
+const listaContasPagar = computed(() => {
+  return contaPagarStore.contasPagar.reduce((acc, item) => {
+    const idCategoria = item.categoria.id!;
+    if (!acc[idCategoria]) {
+      acc[idCategoria] = [];
     }
-  } catch (exception) {
-    console.error(`Erro ao salvar a previsão: ${exception}`);
-  }
-}
 
-const clonarPeriodoAnterior = async () => {
-  const anterior = new Date(dataReferencia.value);
-  anterior.setMonth(anterior.getMonth() - 1);
+    acc[idCategoria].push(item);
 
-  await store.clonarPeriodo(anterior, dataReferencia.value);
-}
+    return acc;
+  }, {} as Record<number, ContaPagar[]>);
+});
 
-const iniciarEdicao = (previsao: Previsao) => {
-  idCategoriaEdicao.value = previsao.categoria.id ?? null;
-  valorEdicao.value = previsao.valor ?? 0;
-}
-
-const cancelarEdicao = () => {
-  idCategoriaEdicao.value = null;
-  valorEdicao.value = 0;
+const carregarDados = () => {
+  previsaoStore.carregarPrevisoes(periodo.value);
+  contaPagarStore.carregarContasPagar(periodo.value);
 }
 
 onMounted(() => {
-  buscarPrevisoesDoMes();
-})
+  carregarDados();
+});
 
 </script>
 
 <template>
-  <v-card class="pa-4 mx-auto" max-width="800">
+  <v-card>
     <v-row align="center" justify="center" class="mb-6">
       <v-col cols="auto">
         <v-btn icon="mdi-chevron-left" variant="text" @click="alterarMes(-1)"></v-btn>
@@ -92,83 +63,22 @@ onMounted(() => {
         <v-btn icon="mdi-chevron-right" variant="text" @click="alterarMes(1)"></v-btn>
       </v-col>
     </v-row>
-    <v-row align="center" justify="end" class="mb-6">
-      <v-col cols="auto">
-        <v-btn prepend-icon="mdi-content-copy" @click="clonarPeriodoAnterior()">Copiar período anterior</v-btn>
-      </v-col>
-    </v-row>
-
     <v-table>
       <thead>
         <tr>
-          <th class="text-left font-weight-bold">Categoria</th>
-          <th class="text-right font-weight-bold" style="width: 200px">Valor previsto</th>
+          <th></th>
+          <th colspan="2">Categoria</th>
+          <th>Valor</th>
+          <th>Ações</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="previsao in store.previsoes" :key="previsao.categoria.id">
-          <td>{{ previsao.categoria.descricao }}</td>
-          <td>
-            <div v-if="idCategoriaEdicao === previsao.categoria.id" class="d-flex align-center justify-end">
-              <v-text-field v-model.number="valorEdicao" type="number" density="compact" hide-details variant="outlined"
-                autofocus></v-text-field>
-              <v-btn icon="mdi-check" size="x-small" color="sucess" variant="tonal" class="ml-2"
-                @click="salvarPrevisao"></v-btn>
-              <v-btn icon="mdi-close" size="x-small" color="error" variant="tonal" class="ml-2"
-                @click="cancelarEdicao"></v-btn>
-            </div>
-
-            <div v-else class="editable-value d-flex align-center justify-end" @click="iniciarEdicao(previsao)">
-              <span>{{ formatter.format(previsao.valor) }}</span>
-              <v-icon size="x-small" class="edit-icon ml-2" color="grey">mdi-pencil</v-icon>
-            </div>
-          </td>
-        </tr>
+        <template v-for="previsao in previsaoStore.previsoes" :key="previsao.categoria.id">
+          <item-previsao :previsao="previsao" :contas-pagar="listaContasPagar[previsao.categoria.id!]" />
+        </template>
       </tbody>
-
-      <tfoot>
-        <tr class="bg-gray-lighten-4 font-weight-black">
-          <td class="text-right">Total Previsto:</td>
-          <td class="text-right" :class="totalCor">{{ formatter.format(totalGeral) }}</td>
-        </tr>
-      </tfoot>
     </v-table>
   </v-card>
 </template>
 
-<style lang="css" scoped>
-.valor-input-edit {
-  max-width: 130px;
-}
-
-.editable-value {
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 4px;
-  transition: background 0.2s;
-}
-
-editable-value:hover {
-  background-color: #f5f5f5;
-}
-
-.edit-icon {
-  opacity: 0;
-}
-
-.editable-value:hover .edit-icon {
-  opacity: 1;
-}
-
-:deep(input::-webkit-outer-spin-button),
-:deep(input::-webkit-inner-spin-button) {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-:deep(input[type=number]) {
-  -moz-appearance: textfield;
-  appearance: textfield;
-  text-align: right;
-}
-</style>
+<style scoped></style>

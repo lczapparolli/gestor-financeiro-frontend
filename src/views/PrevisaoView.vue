@@ -63,21 +63,13 @@ onMounted(() => {
         <v-btn icon="mdi-chevron-right" variant="text" @click="alterarMes(1)"></v-btn>
       </v-col>
     </v-row>
-    <v-table>
-      <thead>
-        <tr>
-          <th></th>
-          <th colspan="2">Categoria</th>
-          <th>Valor</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody>
-        <template v-for="previsao in previsaoStore.previsoes" :key="previsao.categoria.id">
-          <item-previsao :previsao="previsao" :contas-pagar="listaContasPagar[previsao.categoria.id!]" />
-        </template>
-      </tbody>
-    </v-table>
+
+    <v-expansion-panels>
+      <template v-for="previsao in previsaoStore.previsoes" :key="previsao.categoria.id">
+        <item-previsao :previsao="previsao" :contas-pagar="listaContasPagar[previsao.categoria.id!]" />
+      </template>
+    </v-expansion-panels>
+
   </v-card>
 </template>
 

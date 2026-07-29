@@ -1,14 +1,49 @@
-const formatoNumero = new Intl.NumberFormat('pt-BR', {
+const formatoMoeda = new Intl.NumberFormat('pt-BR', {
   style: 'currency', currency: 'BRL',
+  minimumFractionDigits: 2
+});
+
+const formatoNumero = new Intl.NumberFormat('pt-BR', {
+  currency: 'BRL',
   minimumFractionDigits: 2
 });
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', { timeZone: 'GMT' });
 
-export const formatarMoeda = (valor: number | undefined | null): string => {
+export const formatarNumero = (valor: number | undefined | null): string => {
   if (!valor) return formatoNumero.format(0);
 
   return formatoNumero.format(valor);
+}
+
+export const formatarMoeda = (valor: number | undefined | null): string => {
+  if (!valor) return formatoMoeda.format(0);
+
+  return formatoMoeda.format(valor);
+}
+
+export const parseNumber = (valor: string | undefined | null): number => {
+  if (!valor) return 0;
+
+  const textoLimpo = valor.trim();
+
+  const formatoValido = /^-?\s*(\d{1,3}(\.\d{3})*|\d+)(,\d+)?$/;
+  if (!formatoValido.test(textoLimpo)) {
+    throw new Error(`Formato numérico inválido: "${valor}"`);
+  }
+
+  const textoNormalizado = textoLimpo
+    .replace(/\s+/g, '') // Remove espaços internos (ex: "- 50,25" -> "-50,25")
+    .replace(/\./g, '')  // Remove pontos de milhar
+    .replace(',', '.');  // Substitui vírgula decimal por ponto
+
+  const numero = parseFloat(textoNormalizado);
+
+  if (isNaN(numero)) {
+    throw new Error(`Não foi possível converter "${valor}" em um número válido.`);
+  }
+
+  return Math.round(numero * 100) / 100;
 }
 
 export const formatarData = (valor: Date | undefined | null): string => {

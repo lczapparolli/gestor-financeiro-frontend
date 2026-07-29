@@ -76,7 +76,7 @@ const salvarNovaConta = async (contaPagar: ContaPagar) => {
 </script>
 
 <template>
-  <v-expansion-panel rounded="lg" class="mb-2 panel-grupo" elevation="1">
+  <v-expansion-panel>
 
     <!-- ── Cabeçalho do painel ── -->
     <v-expansion-panel-title>

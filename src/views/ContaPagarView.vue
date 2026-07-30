@@ -203,7 +203,7 @@ onMounted(() => {
 </template>
 
 <style lang="css" scoped>
-:deep('.v-field__input') {
+:deep(.v-field__input) {
   padding-top: 4px !important;
   padding-bottom: 4px !important;
   min-height: 32px !important;

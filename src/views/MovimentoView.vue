@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { criarVazio, type Movimento } from '@/types/movimento';
 import { useContaStore } from '@/stores/contaStore';
 import { useCategoriaStore } from '@/stores/categoriaStore';
 import { useMovimentoStore } from '@/stores/movimentoStore';
 import { useContaPagarStore } from '@/stores/contaPagarStore';
+import MovimentoForm from '@/components/movimento/MovimentoForm.vue';
+import SeletorMes from '@/components/SeletorMes.vue';
+import { formatarData, formatarMoeda } from '@/util/formatUtil';
 
 const movimentoStore = useMovimentoStore();
 const contaStore = useContaStore();
@@ -12,73 +15,125 @@ const categoriaStore = useCategoriaStore();
 const contaPagarStore = useContaPagarStore();
 
 const periodo = ref(new Date());
-const nomeMesAtual = computed(() => periodo.value.toLocaleString('pt-BR', { month: 'long' }));
-const anoAtual = computed(() => periodo.value.getFullYear());
+const exibirForm = ref<boolean>(false);
+const pesquisa = ref<string>('');
 
-const idEdicao = ref<number | null>(null);
-const movimentoNovo = ref<Movimento>(criarVazio(periodo.value));
 const movimentoEdicao = ref<Movimento>(criarVazio(periodo.value));
-const edicaoData = computed({
-  get() {
-    if (!movimentoEdicao.value || !movimentoEdicao.value.data) {
-      return '';
+
+const headers = [
+  {
+    title: '',
+    key: 'data-table-expand',
+    headerProps: {
+      class: 'd-md-none d-table-cell'
+    },
+    cellProps: {
+      class: 'd-md-none d-table-cell'
     }
-
-    const ano = movimentoEdicao.value.data.getFullYear();
-    const mes = String(movimentoEdicao.value.data.getMonth() + 1).padStart(2, '0');
-    const dia = String(movimentoEdicao.value.data.getDate()).padStart(2, '0');
-
-    return `${ano}-${mes}-${dia}`;
   },
-
-  set(novaData: string) {
-    if (novaData) {
-      movimentoEdicao.value.data = new Date(`${novaData}T00:00:00`);
+  {
+    title: 'Descrição', key: 'descricao',
+    headerProps: {
+      class: 'd-table-cell'
+    },
+    cellProps: {
+      class:
+        'd-table-cell'
     }
-  }
-})
+  },
+  {
+    title: 'Data',
+    key: 'data',
+    value: (item: Movimento) => formatarData(item.data),
+    sortRaw: (a: Movimento, b: Movimento) => b.data.getTime() - a.data.getTime(),
+    headerProps: {
+      class: 'd-none d-md-table-cell'
+    },
+    cellProps: {
+      class: 'd-none d-md-table-cell'
+    }
+  },
+  {
+    title: 'Valor',
+    key: 'valor',
+    align: 'end' as const,
+    value: (item: Movimento) => formatarMoeda(item.valor),
+    sortRaw: (a: Movimento, b: Movimento) => b.valor - a.valor,
+    headerProps: {
+      class: 'd-none d-md-table-cell'
+    },
+    cellProps: {
+      class: 'd-none d-md-table-cell'
+    }
 
-const formatoNumero = new Intl.NumberFormat('pt-BR', {
-  style: 'currency', currency: 'BRL',
-  minimumFractionDigits: 2
-});
+  },
+  {
+    title: 'Conta a Pagar',
+    key: 'contaPagar.descricao',
+    headerProps: {
+      class: 'd-none d-md-table-cell'
+    },
+    cellProps: {
+      class: 'd-none d-md-table-cell'
+    }
 
-const formatoData = new Intl.DateTimeFormat('pt-BR', { timeZone: 'GMT' });
+  },
+  {
+    title: 'Categoria', key: 'categoria.descricao',
+    headerProps: {
+      class: 'd-none d-md-table-cell'
+    },
+    cellProps: {
+      class: 'd-none d-md-table-cell'
+    }
 
-const alterarMes = (delta: number) => {
-  const novaData = new Date(periodo.value);
-  novaData.setMonth(novaData.getMonth() + delta);
-  periodo.value = novaData;
+  },
+  {
+    title: 'Conta', key: 'conta.descricao',
+    headerProps: {
+      class: 'd-none d-md-table-cell'
+    },
+    cellProps: {
+      class: 'd-none d-md-table-cell'
+    }
+
+  },
+  {
+    title: 'Ações', key: 'acoes', align: 'center' as const, sortable: false,
+    headerProps: {
+      class: 'd-none d-md-table-cell'
+    },
+    cellProps: {
+      class: 'd-none d-md-table-cell'
+    }
+
+  },
+];
+
+const recarregarDados = () => {
   movimentoStore.carregarMovimentos(periodo.value);
   contaPagarStore.carregarContasPagar(periodo.value);
-  movimentoNovo.value.periodo = periodo.value;
+  movimentoEdicao.value.periodo = periodo.value;
 }
 
 const iniciarEdicao = (movimento: Movimento) => {
-  idEdicao.value = movimento?.id ?? null;
   movimentoEdicao.value = { ...movimento };
+  exibirForm.value = true;
 }
 
-const salvarEdicao = async () => {
-  try {
-    if (movimentoEdicao.value) {
-      await movimentoStore.atualizarMovimento(movimentoEdicao.value);
-      cancelarEdicao();
-    }
-  } catch (error) {
-    console.error(`Não foi possível atualizar o movimento. Erro: ${error}`);
-  }
-}
-
-const cancelarEdicao = () => {
-  idEdicao.value = null;
+const iniciarInclusao = () => {
   movimentoEdicao.value = criarVazio(periodo.value);
+  exibirForm.value = true;
 }
 
-const salvarInclusao = async () => {
+const salvarMovimento = async (movimento: Movimento) => {
   try {
-    await movimentoStore.adicionarMovimento(movimentoNovo.value);
-    movimentoNovo.value = criarVazio(periodo.value);
+    if (movimento.id) {
+      await movimentoStore.atualizarMovimento(movimento);
+    } else {
+      await movimentoStore.adicionarMovimento(movimento);
+    }
+    movimentoEdicao.value = criarVazio(periodo.value);
   } catch (error) {
     console.error(`Não foi possível incluir o movimento. Erro: ${error}`);
   }
@@ -103,125 +158,97 @@ onMounted(() => {
 
 <template>
   <v-card class="pa-4 mx-auto">
-    <v-row align="center" justify="center" class="mb-6">
-      <v-col cols="auto">
-        <v-btn icon="mdi-chevron-left" variant="text" @click="alterarMes(-1)"></v-btn>
+    <seletor-mes v-model="periodo" subtitulo="Movimentos" @change="recarregarDados" />
+    <v-row class="pa-5">
+      <v-col cols="12" md="10">
+        <v-text-field v-model="pesquisa" placeholder="Pesquisar" prepend-inner-icon="mdi-magnify" density="compact"
+          variant="outlined" hide-details></v-text-field>
       </v-col>
-
-      <v-col cols="auto" class="text-center">
-        <div class="text-overline">Mês</div>
-        <div class="text-h5 font-weight-bold text-capitalize">{{ nomeMesAtual }}/{{ anoAtual }}</div>
-      </v-col>
-
-      <v-col cols="auto">
-        <v-btn icon="mdi-chevron-right" variant="text" @click="alterarMes(1)"></v-btn>
+      <v-col cols="12" md="2" class="text-right">
+        <v-btn prepend-icon="mdi-plus" text="Adicionar" variant="elevated" color="primary"
+          @click="iniciarInclusao"></v-btn>
       </v-col>
     </v-row>
+    <v-data-table :headers="headers" :items="movimentoStore.movimentos" :search="pesquisa" show-expand>
+      <template v-slot:item.acoes="{ item }">
+        <v-btn icon="mdi-pencil" variant="text" size="small" color="blue" class="mr-1"
+          @click="iniciarEdicao(item)"></v-btn>
+        <v-btn icon="mdi-trash-can" variant="text" size="small" color="error" class="mr-1"
+          @click="desativarMovimento(item)"></v-btn>
+      </template>
+      <template v-slot:expanded="{ item }">
+        <v-card variant="flat" color="grey-lighten-5" class="pa-2 border-top">
+          <v-card-text class="pa-2">
+            <v-row density="comfortable">
 
-    <v-table density="comfortable">
-      <thead>
-        <tr>
-          <th class="font-weight-bold">Data</th>
-          <th class="font-weight-bold">Conta</th>
-          <th class="font-weight-bold">Categoria</th>
-          <th class="font-weight-bold">Conta pagar</th>
-          <th class="font-weight-bold">Descrição</th>
-          <th class="font-weight-bold text-right">Valor</th>
-          <th class="font-weight-bold text-center">Ações</th>
-        </tr>
-      </thead>
+              <v-col cols="6" class="mb-2">
+                <div class="text-label-small font-weight-medium mb-1">
+                  <v-icon size="x-small" color="grey-darken-1" class="mr-1">
+                    mdi-calendar-month-outline
+                  </v-icon>
+                  Data
+                </div>
+                <div class="text-body-2 text-grey-darken-3">
+                  {{ formatarData(item.data) }}
+                </div>
+              </v-col>
 
-      <tbody>
-        <tr v-for="movimento in movimentoStore.movimentos" :key="movimento.id">
-          <template v-if="idEdicao === movimento.id">
-            <td>
-              <v-text-field v-model.date="edicaoData" type="date" variant="underlined" density="compact"
-                hide-details></v-text-field>
-            </td>
-            <td>
-              <v-autocomplete v-model="movimentoEdicao.conta.id" :items="contaStore.contasComCartoes"
-                item-title="descricao" item-value="id" variant="underlined" density="compact"
-                hide-details></v-autocomplete>
-            </td>
-            <td>
-              <v-autocomplete v-model="movimentoEdicao.categoria.id" :items="categoriaStore.categorias"
-                item-title="descricao" item-value="id" variant="underlined" density="compact"
-                hide-details></v-autocomplete>
-            </td>
-            <td>
-              <v-autocomplete v-model="movimentoEdicao.contaPagar.id" :items="contaPagarStore.contasPagar"
-                item-title="descricao" item-value="id" variant="underlined" density="compact"
-                hide-details></v-autocomplete>
-            </td>
-            <td>
-              <v-text-field v-model="movimentoEdicao.descricao" variant="underlined" density="compact"
-                hide-details></v-text-field>
-            </td>
-            <td>
-              <v-text-field v-model.number="movimentoEdicao.valor" type="number" variant="underlined" density="compact"
-                hide-details></v-text-field>
-            </td>
-            <td class="text-center">
-              <v-btn icon="mdi-check" size="x-small" color="sucess" class="mr-1" @click="salvarEdicao"></v-btn>
-              <v-btn icon="mdi-close" size="x-small" color="grey" @click="cancelarEdicao"></v-btn>
-            </td>
-          </template>
+              <v-col cols="6" class="mb-2">
+                <div class="text-label-small font-weight-medium mb-1">
+                  Valor
+                </div>
+                <div class="text-body-2" :class="item.valor > 0 ? 'text-success' : 'text-error'">
+                  {{ formatarMoeda(item.valor) }}
+                </div>
+              </v-col>
 
-          <template v-else>
-            <td>{{ formatoData.format(movimento.data) }}</td>
-            <td>{{ movimento.conta.descricao }}</td>
-            <td>{{ movimento.categoria.descricao }}</td>
-            <td>{{ movimento.contaPagar.descricao }}</td>
-            <td>{{ movimento.descricao }}</td>
-            <td class="text-right">{{ formatoNumero.format(movimento.valor) }}</td>
-            <td class="text-center">
-              <v-btn icon="mdi-pencil" size="x-small" variant="text" color="blue"
-                @click="iniciarEdicao(movimento)"></v-btn>
-              <v-btn icon="mdi-trash-can" size="x-small" variant="text" color="error"
-                @click="desativarMovimento(movimento)"></v-btn>
-            </td>
-          </template>
-        </tr>
-        <tr class="bg-blue-grey-lighten-5">
-          <td>
-            <v-text-field v-model.date="movimentoNovo.data" type="date" variant="underlined" density="compact"
-              hide-details></v-text-field>
-          </td>
-          <td>
-            <v-autocomplete v-model="movimentoNovo.conta.id" :items="contaStore.contasComCartoes" item-title="descricao"
-              item-value="id" variant="underlined" density="compact" hide-details></v-autocomplete>
-          </td>
-          <td>
-            <v-autocomplete v-model="movimentoNovo.categoria.id" :items="categoriaStore.categorias"
-              item-title="descricao" item-value="id" variant="underlined" density="compact"
-              hide-details></v-autocomplete>
-          </td>
-          <td>
-            <v-autocomplete v-model="movimentoNovo.contaPagar.id" :items="contaPagarStore.contasPagar"
-              item-title="descricao" item-value="id" variant="underlined" density="compact"
-              hide-details></v-autocomplete>
-          </td>
-          <td>
-            <v-text-field v-model="movimentoNovo.descricao" variant="underlined" density="compact"
-              hide-details></v-text-field>
-          </td>
-          <td>
-            <v-text-field v-model.number="movimentoNovo.valor" type="number" placeholder="0,00" variant="underlined"
-              density="compact" hide-details></v-text-field>
-          </td>
-          <td class="text-center">
-            <v-btn color="primary" size="small" prepend-icon="mdi-plus" @click="salvarInclusao">Adicionar</v-btn>
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+              <v-col cols="6" class="mb-2">
+                <div class="text-label-small font-weight-medium mb-1">
+                  Categoria
+                </div>
+                <div class="text-body-2 text-grey-darken-3">
+                  {{ item.categoria?.descricao }}
+                </div>
+              </v-col>
+
+              <v-col cols="6" class="mb-2">
+                <div class="text-label-small font-weight-medium mb-1">
+                  Conta
+                </div>
+                <div class="text-body-2 text-grey-darken-3">
+                  {{ item.conta?.descricao }}
+                </div>
+              </v-col>
+
+              <v-col v-if="!!item.contaPagar?.id" cols="12" class="mb-2">
+                <div class="text-label-small font-weight-medium mb-1">
+                  Conta a Pagar
+                </div>
+                <v-chip size="small" color="info" variant="tonal" prepend-icon="mdi-link-variant">
+                  {{ item.contaPagar.descricao }}
+                </v-chip>
+              </v-col>
+
+            </v-row>
+          </v-card-text>
+
+          <v-divider></v-divider>
+
+          <v-card-actions class="px-2 py-1 justify-end">
+            <v-btn prepend-icon="mdi-pencil-outline" variant="text" size="small" color="primary"
+              @click="iniciarEdicao(item)">
+              Editar
+            </v-btn>
+
+            <v-btn prepend-icon="mdi-trash-can-outline" variant="text" size="small" color="error"
+              @click="desativarMovimento(item)">
+              Excluir
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </template>
+
+    </v-data-table>
   </v-card>
+  <movimento-form :movimento="movimentoEdicao" v-model="exibirForm" @salvar="salvarMovimento" />
 </template>
-
-<style lang="css" scoped>
-:deep(.v-field__input) {
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
-  min-height: 32px !important;
-}
-</style>

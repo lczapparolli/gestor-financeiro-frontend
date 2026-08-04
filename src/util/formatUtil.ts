@@ -33,6 +33,7 @@ export const parseNumber = (valor: string | undefined | null): number => {
   }
 
   const textoNormalizado = textoLimpo
+    .replace('R$', '')   // Remove o indicador de moeda
     .replace(/\s+/g, '') // Remove espaços internos (ex: "- 50,25" -> "-50,25")
     .replace(/\./g, '')  // Remove pontos de milhar
     .replace(',', '.');  // Substitui vírgula decimal por ponto
@@ -50,4 +51,22 @@ export const formatarData = (valor: Date | undefined | null): string => {
   if (!valor) return '';
 
   return formatoData.format(valor);
+}
+
+export const parseData = (valor: string | undefined | null): Date | undefined => {
+  if (!valor) return undefined;
+
+  const regexYMD = /^(?<ano>\d{4})-(?<mes>\d{2})-(?<dia>\d{2})$/;
+  const regexDMY = /^(?<dia>\d{2})\/(?<mes>\d{2})\/(?<ano>\d{4})$/;
+  let match = regexYMD.exec(valor);
+
+  if (!match || !match.groups)
+    match = regexDMY.exec(valor);
+
+  if (!match || !match.groups)
+    return undefined;
+
+  const { ano, mes, dia } = match.groups;
+
+  return new Date(parseInt(ano ?? ''), parseInt(mes ?? '') - 1, parseInt(dia ?? ''));
 }

@@ -157,98 +157,105 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-card class="pa-4 mx-auto">
-    <seletor-mes v-model="periodo" subtitulo="Movimentos" @change="recarregarDados" />
-    <v-row class="pa-5">
-      <v-col cols="12" md="10">
-        <v-text-field v-model="pesquisa" placeholder="Pesquisar" prepend-inner-icon="mdi-magnify" density="compact"
-          variant="outlined" hide-details></v-text-field>
-      </v-col>
-      <v-col cols="12" md="2" class="text-right">
-        <v-btn prepend-icon="mdi-plus" text="Adicionar" variant="elevated" color="primary"
-          @click="iniciarInclusao"></v-btn>
+  <v-container fluid>
+    <v-row align="center" class="mb-4 justify-center">
+      <v-col cols="12" md="4">
+        <seletor-mes v-model="periodo" subtitulo="Previsão e Contas a Pagar" @change="recarregarDados" />
       </v-col>
     </v-row>
-    <v-data-table :headers="headers" :items="movimentoStore.movimentos" :search="pesquisa" show-expand>
-      <template v-slot:item.acoes="{ item }">
-        <v-btn icon="mdi-pencil" variant="text" size="small" color="blue" class="mr-1"
-          @click="iniciarEdicao(item)"></v-btn>
-        <v-btn icon="mdi-trash-can" variant="text" size="small" color="error" class="mr-1"
-          @click="desativarMovimento(item)"></v-btn>
-      </template>
-      <template v-slot:expanded="{ item }">
-        <v-card variant="flat" color="grey-lighten-5" class="pa-2 border-top">
-          <v-card-text class="pa-2">
-            <v-row density="comfortable">
 
-              <v-col cols="6" class="mb-2">
-                <div class="text-label-small font-weight-medium mb-1">
-                  <v-icon size="x-small" color="grey-darken-1" class="mr-1">
-                    mdi-calendar-month-outline
-                  </v-icon>
-                  Data
-                </div>
-                <div class="text-body-2 text-grey-darken-3">
-                  {{ formatarData(item.data) }}
-                </div>
-              </v-col>
+    <v-card class="pa-4 mx-auto">
+      <v-row class="pa-5">
+        <v-col class="flex-grow-1">
+          <v-text-field v-model="pesquisa" placeholder="Pesquisar" prepend-inner-icon="mdi-magnify" density="compact"
+            variant="outlined" hide-details></v-text-field>
+        </v-col>
+        <v-col cols="12" md="auto" class="text-right">
+          <v-btn prepend-icon="mdi-plus" text="Adicionar" variant="elevated" color="primary"
+            @click="iniciarInclusao"></v-btn>
+        </v-col>
+      </v-row>
+      <v-data-table :headers="headers" :items="movimentoStore.movimentos" :search="pesquisa" show-expand>
+        <template v-slot:item.acoes="{ item }">
+          <v-btn icon="mdi-pencil" variant="text" size="small" color="blue" class="mr-1"
+            @click="iniciarEdicao(item)"></v-btn>
+          <v-btn icon="mdi-trash-can" variant="text" size="small" color="error" class="mr-1"
+            @click="desativarMovimento(item)"></v-btn>
+        </template>
+        <template v-slot:expanded="{ item }">
+          <v-card variant="flat" color="grey-lighten-5" class="pa-2 border-top">
+            <v-card-text class="pa-2">
+              <v-row density="comfortable">
 
-              <v-col cols="6" class="mb-2">
-                <div class="text-label-small font-weight-medium mb-1">
-                  Valor
-                </div>
-                <div class="text-body-2" :class="item.valor > 0 ? 'text-success' : 'text-error'">
-                  {{ formatarMoeda(item.valor) }}
-                </div>
-              </v-col>
+                <v-col cols="6" class="mb-2">
+                  <div class="text-label-small font-weight-medium mb-1">
+                    <v-icon size="x-small" color="grey-darken-1" class="mr-1">
+                      mdi-calendar-month-outline
+                    </v-icon>
+                    Data
+                  </div>
+                  <div class="text-body-2 text-grey-darken-3">
+                    {{ formatarData(item.data) }}
+                  </div>
+                </v-col>
 
-              <v-col cols="6" class="mb-2">
-                <div class="text-label-small font-weight-medium mb-1">
-                  Categoria
-                </div>
-                <div class="text-body-2 text-grey-darken-3">
-                  {{ item.categoria?.descricao }}
-                </div>
-              </v-col>
+                <v-col cols="6" class="mb-2">
+                  <div class="text-label-small font-weight-medium mb-1">
+                    Valor
+                  </div>
+                  <div class="text-body-2" :class="item.valor > 0 ? 'text-success' : 'text-error'">
+                    {{ formatarMoeda(item.valor) }}
+                  </div>
+                </v-col>
 
-              <v-col cols="6" class="mb-2">
-                <div class="text-label-small font-weight-medium mb-1">
-                  Conta
-                </div>
-                <div class="text-body-2 text-grey-darken-3">
-                  {{ item.conta?.descricao }}
-                </div>
-              </v-col>
+                <v-col cols="6" class="mb-2">
+                  <div class="text-label-small font-weight-medium mb-1">
+                    Categoria
+                  </div>
+                  <div class="text-body-2 text-grey-darken-3">
+                    {{ item.categoria?.descricao }}
+                  </div>
+                </v-col>
 
-              <v-col v-if="!!item.contaPagar?.id" cols="12" class="mb-2">
-                <div class="text-label-small font-weight-medium mb-1">
-                  Conta a Pagar
-                </div>
-                <v-chip size="small" color="info" variant="tonal" prepend-icon="mdi-link-variant">
-                  {{ item.contaPagar.descricao }}
-                </v-chip>
-              </v-col>
+                <v-col cols="6" class="mb-2">
+                  <div class="text-label-small font-weight-medium mb-1">
+                    Conta
+                  </div>
+                  <div class="text-body-2 text-grey-darken-3">
+                    {{ item.conta?.descricao }}
+                  </div>
+                </v-col>
 
-            </v-row>
-          </v-card-text>
+                <v-col v-if="!!item.contaPagar?.id" cols="12" class="mb-2">
+                  <div class="text-label-small font-weight-medium mb-1">
+                    Conta a Pagar
+                  </div>
+                  <v-chip size="small" color="info" variant="tonal" prepend-icon="mdi-link-variant">
+                    {{ item.contaPagar.descricao }}
+                  </v-chip>
+                </v-col>
 
-          <v-divider></v-divider>
+              </v-row>
+            </v-card-text>
 
-          <v-card-actions class="px-2 py-1 justify-end">
-            <v-btn prepend-icon="mdi-pencil-outline" variant="text" size="small" color="primary"
-              @click="iniciarEdicao(item)">
-              Editar
-            </v-btn>
+            <v-divider></v-divider>
 
-            <v-btn prepend-icon="mdi-trash-can-outline" variant="text" size="small" color="error"
-              @click="desativarMovimento(item)">
-              Excluir
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </template>
+            <v-card-actions class="px-2 py-1 justify-end">
+              <v-btn prepend-icon="mdi-pencil-outline" variant="text" size="small" color="primary"
+                @click="iniciarEdicao(item)">
+                Editar
+              </v-btn>
 
-    </v-data-table>
-  </v-card>
+              <v-btn prepend-icon="mdi-trash-can-outline" variant="text" size="small" color="error"
+                @click="desativarMovimento(item)">
+                Excluir
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </template>
+
+      </v-data-table>
+    </v-card>
+  </v-container>
   <movimento-form :movimento="movimentoEdicao" v-model="exibirForm" @salvar="salvarMovimento" />
 </template>

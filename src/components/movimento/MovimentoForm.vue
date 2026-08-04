@@ -117,7 +117,7 @@ const salvar = () => {
       <v-divider></v-divider>
 
       <v-card-text class="pa-5">
-        <v-row dense>
+        <v-row density="comfortable">
           <v-col cols="12">
             <v-text-field v-model="descricao" label="Descrição" prepend-inner-icon="mdi-text-short" variant="outlined"
               density="comfortable" @paste="descricaoColada" clearable autofocus></v-text-field>

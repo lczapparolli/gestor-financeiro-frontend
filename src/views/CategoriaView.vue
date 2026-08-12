@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useCategoriaStore } from "@/stores/categoriaStore";
-import { criarVazia, type Categoria } from "@/types/categoria";
+import { criarVazia, DescricaoTipoCategoria, TipoCategoria, type Categoria } from "@/types/categoria";
 
 const store = useCategoriaStore();
 
 const categoriaNova = ref(criarVazia());
 const idEdicao = ref(0);
 const categoriaEdicao = ref(criarVazia());
+
+const opcoesTipoCategoria = Object.values(TipoCategoria).map((valor) => ({
+  title: DescricaoTipoCategoria[valor],
+  value: valor
+}))
 
 onMounted(() => {
   store.carregarCategorias();
@@ -64,6 +69,7 @@ const adicionarCategoria = async () => {
         <tr>
           <th class="text-left font-weight-bold">Descrição</th>
           <th class="text-center font-weight-bold">Cumulativo</th>
+          <th class="text-center font-weight-bold">Tipo</th>
           <th class="text-center font-weight-bold" style="width: 120px"></th>
         </tr>
       </thead>
@@ -79,6 +85,10 @@ const adicionarCategoria = async () => {
               <v-checkbox v-model="categoriaEdicao.cumulativo" density="compact" hide-details variant="outlined" />
             </td>
             <td>
+              <v-select v-model="categoriaEdicao.tipo" :items="opcoesTipoCategoria" item-title="title"
+                item-value="value" placeholder="Selecione o tipo..." variant="outlined" density="compact"></v-select>
+            </td>
+            <td>
               <v-btn icon="mdi-check" size="x-small" color="sucess" class="mr-1" varian="tonal" @click="salvarEdicao" />
               <v-btn icon="mdi-close" size="x-small" color="error" variant="tonal" @click="cancelarEdicao" />
             </td>
@@ -91,6 +101,9 @@ const adicionarCategoria = async () => {
               <span><v-icon
                   :icon="categoria.cumulativo ? 'mdi-checkbox-marked-outline' : 'mdi-checkbox-blank-outline'" /></span>
               <v-icon size="small" class="edit-icon" color="grey-lighten-1">mdi-pencil</v-icon>
+            </td>
+            <td>
+              <span>{{ DescricaoTipoCategoria[categoria.tipo] }}</span>
             </td>
             <td class="text-center">
               <v-btn icon="mdi-pencil" color="default" variant="text" size="x-small"
@@ -108,6 +121,10 @@ const adicionarCategoria = async () => {
           </td>
           <td class="text-center">
             <v-checkbox v-model="categoriaNova.cumulativo" density="compact" hide-details variant="outlined" />
+          </td>
+          <td>
+            <v-select v-model="categoriaNova.tipo" :items="opcoesTipoCategoria" item-title="title" item-value="value"
+              placeholder="Selecione o tipo..." variant="outlined" density="compact"></v-select>
           </td>
           <td class="text-center">
             <v-btn color="primary" variant="elevated" size="small" prepend-icon="mdi-plus"

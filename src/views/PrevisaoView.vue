@@ -2,7 +2,10 @@
 import { ref, computed, onMounted } from 'vue';
 import { usePrevisaoStore } from '@/stores/previsaoStore';
 import { useContaPagarStore } from '@/stores/contaPagarStore';
+import { formatarMoeda } from '@/util/formatUtil';
 import type { ContaPagar } from '@/types/contaPagar';
+import type { Previsao } from '@/types/previsao';
+import { DescricaoTipoCategoria, TipoCategoria } from '@/types/categoria';
 import ItemPrevisao from '@/components/previsao/ItemPrevisao.vue';
 import SeletorMes from '@/components/SeletorMes.vue';
 
@@ -25,6 +28,34 @@ const listaContasPagar = computed(() => {
     return acc;
   }, {} as Record<number, ContaPagar[]>);
 });
+
+const listaPrevisoes = computed(() => {
+  return previsaoStore.previsoes.reduce((acc, item) => {
+    const contas = listaContasPagar.value[item.categoria.id!] ?? [];
+    const soma = contas.reduce((totalContas, conta) => totalContas += conta.valor, 0);
+
+    acc[item.categoria.tipo].total += item.valor + soma;
+    acc[item.categoria.tipo].previsoes.push(item);
+
+    return acc;
+  }, {
+    [TipoCategoria.RECEITAS]: { previsoes: [], total: 0 },
+    [TipoCategoria.ESSENCIAIS]: { previsoes: [], total: 0 },
+    [TipoCategoria.DIVERSAO]: { previsoes: [], total: 0 },
+    [TipoCategoria.IMPREVISTOS]: { previsoes: [], total: 0 },
+    [TipoCategoria.OUTROS]: { previsoes: [], total: 0 }
+  } as Record<TipoCategoria, { previsoes: Previsao[]; total: number }>)
+});
+
+const totalPrevisoes = computed(() => {
+  return Object.values(listaPrevisoes.value).reduce((total, item) => total + item.total, 0);
+});
+
+const corTotal = (valor: number) => {
+  if (valor > 0) return 'text-success';
+  if (valor < 0) return 'text-error';
+  return 'text-grey-darken-1';
+};
 
 const carregarDados = () => {
   previsaoStore.carregarPrevisoes(periodo.value);
@@ -57,9 +88,22 @@ onMounted(() => {
       </v-col>
     </v-row>
 
+    <v-row class="text-headline-medium mt-4 ml-3 mr-3">
+      <v-col class="font-weight-bold text-truncate">Total</v-col>
+      <v-col class="text-right font-weight-bold text-no-wrap" :class="corTotal(totalPrevisoes)">
+        {{ formatarMoeda(totalPrevisoes) }}
+      </v-col>
+    </v-row>
+
     <v-expansion-panels>
-      <template v-for="previsao in previsaoStore.previsoes" :key="previsao.categoria.id">
-        <item-previsao :previsao="previsao" :contas-pagar="listaContasPagar[previsao.categoria.id!]" />
+      <template v-for="(item, tipo) in listaPrevisoes" :key="tipo">
+        <v-row class="mt-4 ml-3 mr-3">
+          <v-col class="text-subtitle-1 font-weight-bold text-truncate">{{ DescricaoTipoCategoria[tipo] }}</v-col>
+          <v-col class="text-right text-subtitle-1 font-weight-bold" :class="corTotal(item.total)">{{
+            formatarMoeda(item.total) }}</v-col>
+        </v-row>
+        <item-previsao v-for="previsao in item.previsoes" :key="previsao.categoria.id" :previsao="previsao"
+          :contas-pagar="listaContasPagar[previsao.categoria.id!]" />
       </template>
     </v-expansion-panels>
   </v-container>

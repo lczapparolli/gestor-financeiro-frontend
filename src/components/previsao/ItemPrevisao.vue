@@ -70,6 +70,7 @@ const salvarEdicao = () => {
 };
 
 const salvarNovaConta = async (contaPagar: ContaPagar) => {
+  contaPagar.periodo = props.previsao.periodo;
   await contaPagarStore.adicionarContaPagar(contaPagar);
   exibirFormNovaConta.value = false;
 };
@@ -118,32 +119,36 @@ const salvarNovaConta = async (contaPagar: ContaPagar) => {
 
         <v-list-item>
           <v-row align="center">
-            <v-col>
+            <v-col sm="10" md="8">
               <span class="text-medium-emphasis">Previsão adicional</span>
             </v-col>
 
-            <v-col md="2" class="text-no-wrap text-right">
-              <span class="text-medium-emphasis">{{ formatarMoeda(previsao.valor) }}</span>
+            <v-col cols="2" md="2" class="text-right order-md-last">
               <v-btn icon="mdi-pencil" variant="text" size="small" color="primary" class="mr-1"
                 @click="editarExtra"></v-btn>
             </v-col>
 
+            <v-col cols="12" md="2" class="text-no-wrap text-right">
+              <span class="text-medium-emphasis">{{ formatarMoeda(previsao.valor) }}</span>
+            </v-col>
           </v-row>
         </v-list-item>
         <v-divider />
 
         <v-list-item>
           <v-row align="center">
-            <v-col>
+            <v-col cols="10" md="8">
               <span class="text-subtitle-2 font-weight-bold">Total</span>
             </v-col>
 
-            <v-col md="2" class="text-no-wrap text-right">
-              <span class="text-subtitle-2 font-weight-bold">{{ formatarMoeda(totalPrevisao) }}</span>
+            <v-col cols="2" md="2" class="text-right order-md-last">
               <v-btn icon="mdi-pencil" variant="text" size="small" color="primary" class="mr-1"
                 @click="editarTotal"></v-btn>
             </v-col>
 
+            <v-col cols="12" md="2" class="text-no-wrap text-right">
+              <span class="text-subtitle-2 font-weight-bold">{{ formatarMoeda(totalPrevisao) }}</span>
+            </v-col>
           </v-row>
         </v-list-item>
       </v-list>

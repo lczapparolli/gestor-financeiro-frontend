@@ -1,4 +1,4 @@
-import type { Categoria } from "@/types/categoria";
+import { TipoCategoria, type Categoria } from "@/types/categoria";
 import type { Conta } from "@/types/conta";
 import { converterRaw as converterContaPagarRaw, criarVazio as criarContaPagarVazio, type ContaPagar, type ContaPagarRaw } from "./contaPagar";
 
@@ -19,6 +19,7 @@ export interface MovimentoRaw {
     id: number;
     descricao: string;
     cumulativo: boolean;
+    tipo: string;
   };
   conta: {
     id: number;
@@ -38,7 +39,8 @@ export const converterRaw = (raw: MovimentoRaw): Movimento => {
     categoria: {
       id: raw.categoria.id,
       descricao: raw.categoria.descricao,
-      cumulativo: raw.categoria.cumulativo
+      cumulativo: raw.categoria.cumulativo,
+      tipo: TipoCategoria[raw.categoria.tipo as keyof typeof TipoCategoria]
     },
     conta: {
       id: raw.conta.id,
@@ -56,7 +58,7 @@ export const criarVazio = (periodo: Date): Movimento => {
   return {
     descricao: '',
     conta: { descricao: '' },
-    categoria: { descricao: '', cumulativo: false },
+    categoria: { descricao: '', cumulativo: false, tipo: TipoCategoria.OUTROS },
     contaPagar: criarContaPagarVazio(periodo),
     valor: 0,
     data: new Date(),

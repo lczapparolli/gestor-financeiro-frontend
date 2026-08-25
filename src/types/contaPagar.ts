@@ -1,4 +1,4 @@
-import type { Categoria } from "./categoria";
+import { type Categoria, TipoCategoria } from "./categoria";
 
 export interface ContaPagar {
   id?: number;
@@ -18,8 +18,9 @@ export interface ContaPagarRaw {
     id: number;
     descricao: string;
     cumulativo: boolean;
+    tipo: string;
   };
-  periodo: Date;
+  periodo: string;
 }
 
 export interface ContaPagarComSaldo {
@@ -41,8 +42,9 @@ export interface ContaPagarComSaldoRaw {
     id: number;
     descricao: string;
     cumulativo: boolean;
+    tipo: string;
   };
-  periodo: Date;
+  periodo: string;
   saldo: number;
 }
 
@@ -52,7 +54,8 @@ export const converterRaw = (raw: ContaPagarRaw): ContaPagar => {
     categoria: {
       id: raw.categoria.id,
       descricao: raw.categoria.descricao,
-      cumulativo: raw.categoria.cumulativo
+      cumulativo: raw.categoria.cumulativo,
+      tipo: TipoCategoria[raw.categoria.tipo as keyof typeof TipoCategoria]
     },
     descricao: raw.descricao,
     vencimento: raw.vencimento ? new Date(`${raw.vencimento}T00:00:00`) : undefined,
@@ -67,7 +70,8 @@ export const converterComSaldoRaw = (raw: ContaPagarComSaldoRaw): ContaPagarComS
     categoria: {
       id: raw.categoria.id,
       descricao: raw.categoria.descricao,
-      cumulativo: raw.categoria.cumulativo
+      cumulativo: raw.categoria.cumulativo,
+      tipo: TipoCategoria[raw.categoria.tipo as keyof typeof TipoCategoria]
     },
     descricao: raw.descricao,
     vencimento: raw.vencimento ? new Date(`${raw.vencimento}T00:00:00`) : undefined,
@@ -80,7 +84,7 @@ export const converterComSaldoRaw = (raw: ContaPagarComSaldoRaw): ContaPagarComS
 export const criarVazio = (periodo: Date): ContaPagar => {
   return {
     descricao: '',
-    categoria: { descricao: '', cumulativo: false },
+    categoria: { descricao: '', cumulativo: false, tipo: TipoCategoria.OUTROS },
     valor: 0,
     vencimento: undefined,
     periodo: periodo

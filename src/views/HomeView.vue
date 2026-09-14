@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useDashboardStore } from '@/stores/dashboardStore';
 import ListaContas from '@/components/ListaContas.vue';
 import ListaPrevisoes from '@/components/home/ListaPrevisoes.vue';
-import ListaContasPagar from '@/components/ListaContasPagar.vue';
+import ListaContasPagar from '@/components/home/ListaContasPagar.vue';
 import SeletorMes from '@/components/SeletorMes.vue';
 
 const dashboardStore = useDashboardStore();
@@ -37,6 +37,11 @@ onMounted(async () => {
         <SeletorMes v-model="periodo" subtitulo="Período de Análise" @change="carregarDadosComLoading" />
       </v-col>
     </v-row>
+    <v-row>
+      <v-col cols="12">
+        <ListaContasPagar :periodo="periodo" :loading="loading" />
+      </v-col>
+    </v-row>
     <v-row class="mb-6">
       <v-col cols="12">
         <ListaPrevisoes :periodo="periodo" :loading="loading" />
@@ -54,20 +59,6 @@ onMounted(async () => {
         </v-expansion-panel-text>
       </v-expansion-panel>
 
-      <v-expansion-panel title="Previsões">
-        <v-expansion-panel-text>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-
-      <v-expansion-panel title="Contas a pagar">
-        <v-expansion-panel-text>
-          <v-row>
-            <v-col cols="12">
-              <ListaContasPagar :periodoFiltro="periodoFiltro" :loading="loading" />
-            </v-col>
-          </v-row>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
     </v-expansion-panels>
 
   </v-container>

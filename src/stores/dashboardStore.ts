@@ -10,15 +10,11 @@ interface CacheContas {
   [periodo: string]: ContaComSaldo[];
 }
 
-interface CacheContasPagar {
-  [periodo: string]: ContaPagarComSaldo[];
-}
-
 export const useDashboardStore = defineStore("dashboard", {
   state: () => ({
     contas: {} as CacheContas,
     previsoes: [] as PrevisaoComSaldo[],
-    contasPagar: {} as CacheContasPagar
+    contasPagar: [] as ContaPagarComSaldo[]
   }),
   actions: {
     async carregarContas(periodo: Date): Promise<void> {
@@ -37,13 +33,8 @@ export const useDashboardStore = defineStore("dashboard", {
     },
 
     async carregarContasPagar(periodo: Date): Promise<void> {
-      const chave = `${periodo.getFullYear()}-${periodo.getMonth() + 1}`;
-      if (chave in this.contasPagar) {
-        return;
-      }
-
       const lista = await contaPagarService.listarComSaldo(periodo);
-      this.contasPagar[chave] = lista.map(contaPagarRaw => converterComSaldoRaw(contaPagarRaw));
+      this.contasPagar = lista.map(contaPagarRaw => converterComSaldoRaw(contaPagarRaw));
     },
 
     async carregarDados(periodo: Date): Promise<void> {

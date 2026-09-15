@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useDashboardStore } from '@/stores/dashboardStore';
-import ListaContas from '@/components/ListaContas.vue';
+import ListaContas from '@/components/home/ListaContas.vue';
 import ListaPrevisoes from '@/components/home/ListaPrevisoes.vue';
 import ListaContasPagar from '@/components/home/ListaContasPagar.vue';
 import SeletorMes from '@/components/SeletorMes.vue';
@@ -39,27 +39,19 @@ onMounted(async () => {
     </v-row>
     <v-row>
       <v-col cols="12">
-        <ListaContasPagar :periodo="periodo" :loading="loading" />
+        <ListaContasPagar :periodo="periodo" />
       </v-col>
     </v-row>
     <v-row class="mb-6">
       <v-col cols="12">
-        <ListaPrevisoes :periodo="periodo" :loading="loading" />
+        <ListaContas />
       </v-col>
     </v-row>
-
-    <v-expansion-panels>
-      <v-expansion-panel title="Contas">
-        <v-expansion-panel-text>
-          <v-row class="mb-6">
-            <v-col cols="12">
-              <ListaContas :periodoFiltro="periodoFiltro" :loading="loading" />
-            </v-col>
-          </v-row>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-
-    </v-expansion-panels>
+    <v-row class="mb-6">
+      <v-col cols="12">
+        <ListaPrevisoes :periodo="periodo" />
+      </v-col>
+    </v-row>
 
   </v-container>
 </template>

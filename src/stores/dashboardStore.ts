@@ -6,25 +6,16 @@ import { converterComSaldoRaw, type ContaPagarComSaldo } from "@/types/contaPaga
 import type { PrevisaoComSaldo } from "@/types/previsao";
 import { defineStore } from "pinia";
 
-interface CacheContas {
-  [periodo: string]: ContaComSaldo[];
-}
-
 export const useDashboardStore = defineStore("dashboard", {
   state: () => ({
-    contas: {} as CacheContas,
+    contas: [] as ContaComSaldo[],
     previsoes: [] as PrevisaoComSaldo[],
     contasPagar: [] as ContaPagarComSaldo[]
   }),
   actions: {
     async carregarContas(periodo: Date): Promise<void> {
-      const chave = `${periodo.getFullYear()}-${periodo.getMonth() + 1}`;
-      if (chave in this.contas) {
-        return;
-      }
-
       const lista = await contaService.listarComSaldo(periodo);
-      this.contas[chave] = lista;
+      this.contas = lista;
     },
 
     async carregarPrevisoes(periodo: Date): Promise<void> {

@@ -39,7 +39,7 @@ onMounted(async () => {
     </v-row>
     <v-row>
       <v-col cols="12">
-        <ListaContasPagar :periodo="periodo" />
+        <ListaContasPagar />
       </v-col>
     </v-row>
     <v-row class="mb-6">

@@ -19,10 +19,6 @@ interface GruposContaPagar {
   pagas: GrupoContasPagar
 };
 
-const props = defineProps<{
-  periodo: Date;
-}>();
-
 const dashboardStore = useDashboardStore();
 const distantFuture = new Date(8640000000000000);
 
@@ -43,10 +39,6 @@ const configColunas = {
     sm: 2, lg: 2, class: "d-none d-sm-inline text-right"
   }
 }
-
-onMounted(() => {
-  dashboardStore.carregarContasPagar(props.periodo);
-})
 
 const hoje = computed<Date>(() => new Date());
 

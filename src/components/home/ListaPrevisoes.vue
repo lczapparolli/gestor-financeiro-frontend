@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watchEffect } from 'vue';
 import { useDashboardStore } from '@/stores/dashboardStore';
 import type { PrevisaoComSaldo } from '@/types/previsao';
 import { DescricaoTipoCategoria, TipoCategoria } from '@/types/categoria';
@@ -21,6 +21,10 @@ const dashboardStore = useDashboardStore();
 const movimentoStore = useMovimentoStore();
 
 onMounted(async () => {
+  await movimentoStore.carregarMovimentos(props.periodo);
+});
+
+watchEffect(async () => {
   await movimentoStore.carregarMovimentos(props.periodo);
 });
 
